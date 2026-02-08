@@ -7,27 +7,64 @@ import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_response.dart'
 import 'package:dio/dio.dart';
 
 class MoviedbDatasource extends MoviesDatasource {
-
-  final dio = Dio(BaseOptions(
+  final dio = Dio(
+    BaseOptions(
       baseUrl: Environment.BaseUrl,
       queryParameters: {
         'api_key': Environment.TheMovieDbKey,
-        'language': 'es-MX'
-      }
-    ));
+        'language': 'es-MX',
+      },
+    ),
+  );
+
+  List<Movie> _jsonToMovies(Map<String, dynamic> json) {
+    final movieDBResponse = MoviedbResponse.fromJson(json);
+
+    final List<Movie> movies = movieDBResponse.results
+        .where((movieDb) => movieDb.posterPath != 'no-poster')
+        .map((movieDb) => MovieMapper.movieDBToEntity(movieDb))
+        .toList();
+
+    return movies;
+  }
 
   @override
   Future<List<Movie>> getNowPlaying({int page = 1}) async {
-    
-    final response = await dio.get(Endpoints.NOW_PLAYING);
-    final movieDBResponse = MoviedbResponse.fromJson(response.data);
+    final response = await dio.get(
+      Endpoints.NOW_PLAYING,
+      queryParameters: {'page': page},
+    );
 
-    final List<Movie> movies = movieDBResponse.results
-    .where((movieDb) => movieDb.posterPath != 'no-poster')
-    .map(
-      (movieDb) => MovieMapper.movieDBToEntity(movieDb)
-    ).toList();
+    return _jsonToMovies(response.data);
+  }
 
-    return movies;
-  } 
+  @override
+  Future<List<Movie>> getPopular({int page = 1}) async {
+    final response = await dio.get(
+      Endpoints.POPULAR,
+      queryParameters: {'page': page},
+    );
+
+    return _jsonToMovies(response.data);
+  }
+
+  @override
+  Future<List<Movie>> getTopRated({int page = 1}) async {
+    final response = await dio.get(
+      Endpoints.TOP_RATED,
+      queryParameters: {'page': page},
+    );
+
+    return _jsonToMovies(response.data);
+  }
+
+  @override
+  Future<List<Movie>> getUpComing({int page = 1}) async {
+    final response = await dio.get(
+      Endpoints.UPCOMING,
+      queryParameters: {'page': page},
+    );
+
+    return _jsonToMovies(response.data);
+  }
 }
