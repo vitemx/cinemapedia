@@ -5,4 +5,5 @@ class Endpoints {
   static String UPCOMING = '/movie/upcoming';
   static String GET_MOVIE_BY_ID = '/movie';
   static String GET_CAST_BY_MOVIE = '/movie/{0}/credits';
+  static String SEARCH_MOVIE = '/search/movie';
 }

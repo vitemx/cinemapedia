@@ -12,12 +12,16 @@ class MovieMapper {
     id: moviedb.id,
     originalLanguage: moviedb.originalLanguage,
     originalTitle: moviedb.originalTitle,
-    overview: moviedb.overview,
+    overview: moviedb.overview.isEmpty
+        ? 'Descripción no disponible'
+        : moviedb.overview,
     popularity: moviedb.popularity,
     posterPath: moviedb.posterPath != ''
         ? 'https://image.tmdb.org/t/p/w500${moviedb.posterPath}'
-        : 'no-poster',
-    releaseDate: moviedb.releaseDate,
+        : 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/No-Image-Placeholder.svg/500px-No-Image-Placeholder.svg.png',
+    releaseDate: moviedb.releaseDate != null
+        ? moviedb.releaseDate!
+        : DateTime.now(),
     title: moviedb.title,
     video: moviedb.video,
     voteAverage: moviedb.voteAverage,
