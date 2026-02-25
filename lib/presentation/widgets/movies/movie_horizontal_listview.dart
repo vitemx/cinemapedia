@@ -1,5 +1,4 @@
 import 'package:animate_do/animate_do.dart';
-import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -55,7 +54,7 @@ class _MovieHorizontalListviewState extends State<MovieHorizontalListview> {
         children: [
           if (widget.title != null || widget.subTitle != null)
             _Title(title: widget.title, subTitle: widget.subTitle),
-
+          SizedBox(height: 10),
           Expanded(
             child: ListView.builder(
               controller: scrollController,
@@ -87,63 +86,84 @@ class _Slide extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          //*Imagen
+          //* Imagen + Badge
           SizedBox(
             width: 150,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.network(
-                movie.posterPath,
-                fit: BoxFit.cover,
-                width: 150,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress != null) {
-                    return const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    );
-                  }
-                  return GestureDetector(
-                    onTap: () => context.push('/home/0/movie/${movie.id}'),
-                    child: FadeIn(child: child),
-                  );
-                },
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 5),
-
-          //*Title
-          SizedBox(
-            width: 150,
-            child: Text(movie.title, maxLines: 2, style: textStyles.titleSmall),
-          ),
-
-          //* Rating
-          SizedBox(
-            width: 150,
-            child: Row(
+            height: 220,
+            child: Stack(
               children: [
-                Icon(Icons.star_half_outlined, color: Colors.yellow.shade800),
-                const SizedBox(width: 3),
-                Text(
-                  '${movie.voteAverage}',
-                  style: textStyles.bodyMedium?.copyWith(
-                    color: Colors.yellow.shade800,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: GestureDetector(
+                    onTap: () => context.push('/home/0/movie/${movie.id}'),
+                    child: Image.network(
+                      movie.posterPath,
+                      fit: BoxFit.cover,
+                      width: 150,
+                      height: 220,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                Text(
-                  HumanFormats.number(movie.popularity),
-                  style: textStyles.bodySmall,
+
+                //* Badge Rating
+                Positioned(
+                  top: -5,
+                  left: -8,
+                  height: 30,
+                  width: 45,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      movie.voteAverage.toStringAsFixed(1),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
                 ),
-                //Text('${movie.popularity}', style: textStyles.bodySmall),
               ],
             ),
           ),
+
+          const SizedBox(height: 8),
+
+          //* Title
+          SizedBox(
+            width: 150,
+            height: 40,
+            child: Text(
+              movie.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textStyles.titleSmall,
+            ),
+          ),
+
+          // //* Popularidad (dejamos solo esto abajo)
+          // SizedBox(
+          //   width: 150,
+          //   child: Text(
+          //     HumanFormats.number(movie.popularity),
+          //     style: textStyles.bodySmall,
+          //   ),
+          // ),
         ],
       ),
     );

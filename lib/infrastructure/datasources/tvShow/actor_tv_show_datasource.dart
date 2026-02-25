@@ -1,12 +1,12 @@
 import 'package:cinemapedia/config/constants/endpoints.dart';
 import 'package:cinemapedia/config/constants/environment.dart';
-import 'package:cinemapedia/domain/datasources/actors_datasource.dart';
+import 'package:cinemapedia/domain/datasources/tvShow/actors_datasource.dart';
 import 'package:cinemapedia/domain/entities/actor.dart';
 import 'package:cinemapedia/infrastructure/mappers/actor_mapper.dart';
 import 'package:cinemapedia/infrastructure/models/moviedb/credits_response.dart';
 import 'package:dio/dio.dart';
 
-class ActorMoviedbDatasource extends ActorsDatasource {
+class ActorTvShowdbDatasource extends ActorsTvDatasource {
   final dio = Dio(
     BaseOptions(
       baseUrl: Environment.BaseUrl,
@@ -26,10 +26,8 @@ class ActorMoviedbDatasource extends ActorsDatasource {
   }
 
   @override
-  Future<List<Actor>> getActorsByMovie(String movieId) async {
-    final response = await dio.get(
-      Endpoints.GET_CAST_BY_MOVIE.replaceFirst('{0}', movieId),
-    );
+  Future<List<Actor>> getActorsByTv(String tvId) async {
+    final response = await dio.get(Endpoints.tvCast.replaceFirst('{0}', tvId));
 
     return _jsonToActors(response.data);
   }

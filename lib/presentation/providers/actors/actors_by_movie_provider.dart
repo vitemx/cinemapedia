@@ -6,7 +6,7 @@ final actorsByMovieProvider =
     StateNotifierProvider<ActorsByMovieMapNotifier, Map<String, List<Actor>>>((
       ref,
     ) {
-      final actorsRepository = ref.watch(actorsRepositoryProvider);
+      final actorsRepository = ref.watch(actorsMovieRepositoryProvider);
       return ActorsByMovieMapNotifier(
         getActors: actorsRepository.getActorsByMovie,
       );

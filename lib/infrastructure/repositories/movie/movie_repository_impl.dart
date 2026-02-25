@@ -1,6 +1,7 @@
-import 'package:cinemapedia/domain/datasources/movies_datasource.dart';
+import 'package:cinemapedia/domain/datasources/movie/movies_datasource.dart';
+import 'package:cinemapedia/domain/entities/genre.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
-import 'package:cinemapedia/domain/repositories/movies_repository.dart';
+import 'package:cinemapedia/domain/repositories/movie/movies_repository.dart';
 
 class MovieRepositoryImpl extends MoviesRepository {
   final MoviesDatasource datasource;
@@ -35,5 +36,15 @@ class MovieRepositoryImpl extends MoviesRepository {
   @override
   Future<List<Movie>> searchMovies({int page = 1, String query = ''}) {
     return datasource.searchMovies(page: page, query: query);
+  }
+
+  @override
+  Future<List<GenreEntity>> getGenreList() {
+    return datasource.getGenreList();
+  }
+
+  @override
+  Future<List<Movie>> getMoviesByGenre({int page = 1, int genreId = 0}) {
+    return datasource.getMoviesByGenre(page: page, genreId: genreId);
   }
 }

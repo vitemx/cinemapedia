@@ -1,6 +1,6 @@
-import 'package:cinemapedia/domain/datasources/actors_datasource.dart';
+import 'package:cinemapedia/domain/datasources/movie/actors_datasource.dart';
 import 'package:cinemapedia/domain/entities/actor.dart';
-import 'package:cinemapedia/domain/repositories/actors_repository.dart';
+import 'package:cinemapedia/domain/repositories/movie/actors_repository.dart';
 
 class ActorRepositoryImpl extends ActorsRepository {
   final ActorsDatasource datasource;

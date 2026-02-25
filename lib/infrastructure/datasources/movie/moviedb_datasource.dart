@@ -1,8 +1,11 @@
 import 'package:cinemapedia/config/constants/endpoints.dart';
 import 'package:cinemapedia/config/constants/environment.dart';
-import 'package:cinemapedia/domain/datasources/movies_datasource.dart';
+import 'package:cinemapedia/domain/datasources/movie/movies_datasource.dart';
+import 'package:cinemapedia/domain/entities/genre.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
+import 'package:cinemapedia/infrastructure/mappers/genre_mapper.dart';
 import 'package:cinemapedia/infrastructure/mappers/movie_mapper.dart';
+import 'package:cinemapedia/infrastructure/models/moviedb/genre_response.dart';
 import 'package:cinemapedia/infrastructure/models/moviedb/movie_details.dart';
 import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_response.dart';
 import 'package:dio/dio.dart';
@@ -32,7 +35,7 @@ class MoviedbDatasource extends MoviesDatasource {
   @override
   Future<List<Movie>> getNowPlaying({int page = 1}) async {
     final response = await dio.get(
-      Endpoints.NOW_PLAYING,
+      Endpoints.nowPlaying,
       queryParameters: {'page': page},
     );
 
@@ -42,7 +45,7 @@ class MoviedbDatasource extends MoviesDatasource {
   @override
   Future<List<Movie>> getPopular({int page = 1}) async {
     final response = await dio.get(
-      Endpoints.POPULAR,
+      Endpoints.popular,
       queryParameters: {'page': page},
     );
 
@@ -52,7 +55,7 @@ class MoviedbDatasource extends MoviesDatasource {
   @override
   Future<List<Movie>> getTopRated({int page = 1}) async {
     final response = await dio.get(
-      Endpoints.TOP_RATED,
+      Endpoints.topRated,
       queryParameters: {'page': page},
     );
 
@@ -62,7 +65,7 @@ class MoviedbDatasource extends MoviesDatasource {
   @override
   Future<List<Movie>> getUpComing({int page = 1}) async {
     final response = await dio.get(
-      Endpoints.UPCOMING,
+      Endpoints.upcoming,
       queryParameters: {'page': page},
     );
 
@@ -71,7 +74,7 @@ class MoviedbDatasource extends MoviesDatasource {
 
   @override
   Future<Movie> getMovieById(String id) async {
-    final response = await dio.get('${Endpoints.GET_MOVIE_BY_ID}/$id');
+    final response = await dio.get('${Endpoints.movieById}/$id');
 
     if (response.statusCode != 200)
       throw Exception('Movie with id $id not found');
@@ -86,8 +89,40 @@ class MoviedbDatasource extends MoviesDatasource {
     if (query.isEmpty) return [];
 
     final response = await dio.get(
-      Endpoints.SEARCH_MOVIE,
+      Endpoints.searchMovie,
       queryParameters: {'page': page, 'query': query},
+    );
+
+    return _jsonToMovies(response.data);
+  }
+
+  @override
+  Future<List<GenreEntity>> getGenreList() async {
+    final response = await dio.get(
+      Endpoints.movieGenres,
+      queryParameters: {'language': 'es-MX'},
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load genres');
+    }
+
+    final genreResponse = GenreResponse.fromJson(response.data);
+
+    final List<GenreEntity> genres = genreResponse.genres
+        .map((genreDb) => GenreMapper.genreToEntity(genreDb))
+        .toList();
+
+    genres.insert(0, GenreEntity(id: 0, name: 'Todo'));
+
+    return genres;
+  }
+
+  @override
+  Future<List<Movie>> getMoviesByGenre({int page = 1, int genreId = 0}) async {
+    final response = await dio.get(
+      Endpoints.discoverMovies,
+      queryParameters: {'page': page, if (genreId != 0) 'with_genres': genreId},
     );
 
     return _jsonToMovies(response.data);

@@ -1,4 +1,5 @@
 import 'package:cinemapedia/presentation/screens/screens.dart';
+import 'package:cinemapedia/presentation/screens/tvshows/tv_show_screen.dart';
 import 'package:go_router/go_router.dart';
 
 final appRouter = GoRouter(
@@ -21,6 +22,15 @@ final appRouter = GoRouter(
             final movieId = state.pathParameters['id'] ?? 'no-id';
 
             return MovieScreen(movieId: movieId);
+          },
+        ),
+        GoRoute(
+          path: 'tv/:id',
+          name: TvShowScreen.name,
+          builder: (context, state) {
+            final tvShowId = state.pathParameters['id'] ?? 'no-id';
+
+            return TvShowScreen(tvShowId: tvShowId);
           },
         ),
       ],

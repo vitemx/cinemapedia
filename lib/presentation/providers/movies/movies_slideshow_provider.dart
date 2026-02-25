@@ -7,5 +7,5 @@ final moviesSlideShowProvider = Provider<List<Movie>>((ref) {
 
   if (nowPlayingMovies.isEmpty) return [];
 
-  return nowPlayingMovies.sublist(0, 6);
+  return nowPlayingMovies.sublist(0, nowPlayingMovies.length > 6 ? 6 : nowPlayingMovies.length);
 });

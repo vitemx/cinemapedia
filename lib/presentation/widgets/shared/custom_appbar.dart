@@ -13,41 +13,60 @@ class CustomAppbar extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final titleStyle = Theme.of(context).textTheme.titleMedium;
 
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10),
-        child: SizedBox(
-          width: double.infinity,
-          child: Row(
-            children: [
-              Icon(Icons.movie_outlined, color: colors.primary),
-              const SizedBox(width: 5),
-              Text('Cinemapedia', style: titleStyle),
-              const Spacer(),
-              IconButton(
-                onPressed: () {
-                  final searchMovies = ref.read(searchMoviesProvider);
-                  final searchQuery = ref.read(searchQueryProvider);
+    return Container(
+      color: Colors.transparent,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          child: SizedBox(
+            width: double.infinity,
+            child: Row(
+              children: [
+                Builder(
+                  builder: (context) {
+                    return IconButton(
+                      onPressed: () {
+                        Scaffold.of(context).openDrawer();
+                      },
+                      icon: Icon(Icons.menu, color: colors.primary),
+                    );
+                  },
+                ),
+                // IconButton(
+                //   onPressed: () {
+                //     Scaffold.of(context).openDrawer();
+                //   },
+                //   icon: Icon(Icons.menu, color: colors.primary),
+                // ),
+                const SizedBox(width: 60),
+                // Text('Cinemapedia', style: titleStyle),
+                // Image.asset('assets/app_icon.png', width: 50, height: 50),
+                const Spacer(),
+                IconButton(
+                  onPressed: () {
+                    final searchMovies = ref.read(searchMoviesProvider);
+                    final searchQuery = ref.read(searchQueryProvider);
 
-                  showSearch<Movie?>(
-                    query: searchQuery,
-                    context: context,
-                    delegate: SearchMovieDelegate(
-                      initialMovies: searchMovies,
-                      searchMovies: ref
-                          .read(searchMoviesProvider.notifier)
-                          .searchMoviesByQuery,
-                    ),
-                  ).then((movie) {
-                    if (!context.mounted) return;
-                    if (movie == null) return;
-                    context.push('/home/0/movie/${movie.id}');
-                  });
-                },
-                icon: const Icon(Icons.search_outlined),
-              ),
-            ],
+                    showSearch<Movie?>(
+                      query: searchQuery,
+                      context: context,
+                      delegate: SearchMovieDelegate(
+                        initialMovies: searchMovies,
+                        searchMovies: ref
+                            .read(searchMoviesProvider.notifier)
+                            .searchMoviesByQuery,
+                      ),
+                    ).then((movie) {
+                      if (!context.mounted) return;
+                      if (movie == null) return;
+                      context.push('/home/0/movie/${movie.id}');
+                    });
+                  },
+                  icon: const Icon(Icons.search_outlined),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -7,3 +7,7 @@ export 'movies/movies_slideshow_provider.dart';
 export 'movies/initial_loading_provider.dart';
 
 export 'search/search_movies_provider.dart';
+
+export 'tvshows/genre_tv_list_provider.dart';
+export 'tvshows/tv_shows_provider.dart';
+export 'tvshows/tv_shows_repository_provider.dart';
